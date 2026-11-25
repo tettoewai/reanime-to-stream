@@ -15,6 +15,7 @@ import anipmHandler                from "./providers/anipm.js";
 import { getEpisodesResponse, getFilteredEpisodesResponse } from "./core/episode-cache.js";
 import { resolveProviders }         from "./core/episode-strategy.js";
 import { getAsync, setAsync, isFresh, mapTTL, WATCH_TTL, _CACHE_ENABLED } from "./core/smartcache.js";
+import { handleReanimeProxy, handleReanimeProxyFetch } from "./core/reanime-proxy.js";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data, null, 2), {
@@ -153,6 +154,15 @@ export default {
       return reanimeHandler.fetch(rewriteRequest(request, `/stream/${id}/${audio}/${ep}`));
     }
 
+    m = path.match(/^\/proxy\/reanime\/fetch\/?$/);
+    if (m) return handleReanimeProxyFetch(request);
+
+    m = path.match(/^\/proxy\/reanime\/(\d+)\/(sub|dub)\/(\d+)\/?$/);
+    if (m) {
+      const [, id, audio, ep] = m;
+      return handleReanimeProxy(request, { id, audio, ep, server: url.searchParams.get("server") });
+    }
+
     m = path.match(/^\/watch\/anikoto\/(\d+)\/(sub|dub)\/anikoto-(\d+)\/?$/);
     if (m) {
       const [, id, audio, ep] = m;
@@ -272,6 +282,8 @@ export default {
         "/watch/anihq/:id/sub|dub/anihq-:ep",
         "/watch/reanime/:id/sub|dub/reanime-:ep",
         "/stream/reanime/:id/sub|dub/:ep",
+        "/proxy/reanime/:id/sub|dub/:ep?server=HD-1|HD-2",
+        "/proxy/reanime/fetch?url=...&key=...",
         "/watch/anikoto/:id/sub|dub/anikoto-:ep",
         "/watch/animegg/:id/sub|dub/animegg-:ep",
         "/watch/animenosub/:id/sub|dub/animenosub-:ep",

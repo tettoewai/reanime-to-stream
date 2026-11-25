@@ -1,5 +1,7 @@
 node_modules/
 .env
+.venv/
+server.log
 core/.cache/
 providers/2dhive.js
 extractors/babastream.js

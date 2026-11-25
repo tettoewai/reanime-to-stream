@@ -69,6 +69,11 @@ GET /stream/reanime/:id/sub|dub/:ep
 ```
 302 redirect directly to the HLS stream.
 
+```
+GET /proxy/reanime/:id/sub|dub/:ep?server=HD-1|HD-2
+```
+Playback-ready HLS master playlist. Resolves the episode, decodes FlixCloud's Base64 + XOR manifests, unwraps image-wrapped segments, and rewrites all child playlist/segment/key URLs back through the proxy — so a standard HLS player (hls.js, video.js, native Safari) can play it directly. Omit `server` to use the first available stream (HD-2); pass `server=HD-1` to pick a specific one. See the [playback notes](#reanime-flixcloud-playback) below.
+
 <a id="reanime-flixcloud-playback"></a>
 ## ReAnime / FlixCloud playback notes
 
@@ -180,9 +185,16 @@ function unwrapFlixImageSegment(bodyBuffer) {
 }
 ```
 
-The API does not expose a public ReAnime `/proxy` route. If you need direct custom-player playback, use the returned `embed` URL or implement the manifest decode/proxy flow above.
+The API exposes a ReAnime playback proxy that implements the decode/unwrap flow above for you:
 
-***Removed the ReAnime `/proxy` endpoint since it was unnecessary and did not handle the Flixcloud playback flow anyway.***
+```
+GET /proxy/reanime/:id/sub|dub/:ep?server=HD-1|HD-2   → decoded master playlist (application/vnd.apple.mpegurl)
+GET /proxy/reanime/fetch?url=<encoded>&key=<b64>      → decoded child playlists, unwrapped segments, AES keys, subtitles
+```
+
+Point your HLS player at the first URL; every URI inside the returned manifests already points back through `/proxy/reanime/fetch`, so no client-side decryption is needed. The generic fetch route only accepts FlixCloud hosts (`flixcloud.cc`, its `subtites4you.com` subtitle CDN, and its rotating `vault-NN.*cdn.*` segment hosts). Note that FlixCloud tokens are IP-locked to the machine running the API and expire after a few hours — the proxy fetches upstream from that same machine, so playback works from any client, but re-resolve the entry URL when a token expires.
+
+If you prefer to decode client-side instead of proxying, use the helpers above with the returned `embed` / `playlist_key` fields.
 
 </details>
 

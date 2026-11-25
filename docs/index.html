@@ -299,6 +299,41 @@
           <p class="endpoint-desc">Direct stream variant — returns the raw stream response without the watch wrapper. Useful for direct playback.</p>
         </div>
       </div>
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method-pill get">GET</span>
+          <span class="endpoint-path">/proxy/reanime/<span class="param">:id</span>/<span class="param">sub|dub</span>/<span class="param">:ep</span></span>
+          <a class="try-btn" href="/proxy/reanime/16498/sub/1" target="_blank">Try it ↗</a>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Playback-ready HLS master playlist. Decodes FlixCloud's Base64 + XOR manifests, unwraps image-wrapped segments, and rewrites all child playlist/segment/key URLs back through the proxy so a standard HLS player (hls.js, video.js, native Safari) can play it directly. Omit <code>?server</code> to use the first available stream; pass <code>?server=HD-1</code> to pick a specific one.</p>
+          <table class="params-table">
+            <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">:id</td><td class="param-type">integer</td><td class="param-desc">AniList media ID</td></tr>
+              <tr><td class="param-name">sub|dub</td><td class="param-type">string</td><td class="param-desc">Audio track preference</td></tr>
+              <tr><td class="param-name">:ep</td><td class="param-type">integer</td><td class="param-desc">Episode number</td></tr>
+              <tr><td class="param-name">?server</td><td class="param-type">string</td><td class="param-desc">Optional server name (e.g. <code>HD-1</code>, <code>HD-2</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method-pill get">GET</span>
+          <span class="endpoint-path">/proxy/reanime/fetch</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Internal resource proxy used by the rewritten playlists. Fetches a FlixCloud URL, decodes manifests with <code>?key=</code> (Base64 playlist key), unwraps image-wrapped segments, and passes other bytes (AES keys, subtitles) through. Only <code>flixcloud.cc</code>, <code>subtites4you.com</code>, and the rotating <code>vault-NN.*cdn.*</code> segment hosts are accepted.</p>
+          <table class="params-table">
+            <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">?url</td><td class="param-type">string</td><td class="param-desc">URL-encoded upstream resource URL</td></tr>
+              <tr><td class="param-name">?key</td><td class="param-type">string</td><td class="param-desc">URL-encoded Base64 <code>playlist_key</code> for manifest decoding</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <section class="section" id="watch-anikoto">
